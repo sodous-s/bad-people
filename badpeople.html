@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>坏人毁灭游戏 - 完整角色管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Microsoft YaHei', sans-serif;
+            touch-action: manipulation;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 100%;
+            height: 100%;
+            min-height: 100vh;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(113, 0, 255, 0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            border: 3px solid #8a2be2;
+        }
+        
+        /* 标题样式 */
+        .header {
+            background: linear-gradient(90deg, #7b00ff, #b300ff);
+            text-align: center;
+            padding: 12px 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+            letter-spacing: 2px;
+        }
+        
+        /* VIP功能区 */
+        .vip-section {
+            display: flex;
+            justify-content: center;
+            padding: 10px 0;
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 2px solid #b300ff;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .vip-btn {
+            background: linear-gradient(45deg, #ffd700, #ff8c00);
+            color: #000;
+            border: none;
+            padding: 8px 15px;
+            font-size: 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .vip-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
+        }
+        
+        .exit-vip-btn {
+            background: linear-gradient(45deg, #ff5555, #ff0000);
+            color: white;
+        }
+        
+        /* VIP徽章 */
+        .vip-badge {
+            background: linear-gradient(45deg, #ffd700, #ff8c00);
+            color: #000;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            display: none;
+        }
+        
+        /* VIP状态信息 */
+        .vip-info {
+            background: rgba(255, 215, 0, 0.2);
+            border-radius: 10px;
+            padding: 8px 15px;
+            margin: 10px auto;
+            text-align: center;
+            max-width: 90%;
+            display: none;
+        }
+        
+        /* 游戏区域样式 */
+        .game-area {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            position: relative;
+            padding: 15px;
+            overflow: hidden;
+        }
+        
+        /* 武器库样式 */
+        .weapon-warehouse {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 70px;
+            background: rgba(50, 0, 100, 0.9);
+            border-left: 3px solid #b300ff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px 3px;
+            transition: transform 0.3s ease;
+            z-index: 10;
+        }
+        
+        .weapon-warehouse.closed {
+            transform: translateX(calc(100% - 30px));
+        }
+        
+        .weapon-toggle {
+            position: absolute;
+            top: 20px;
+            left: -30px;
+            width: 30px;
+            height: 30px;
+            background: #8a00ff;
+            border-radius: 8px 0 0 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 18px;
+            box-shadow: -3px 0 8px rgba(0, 0, 0, 0.4);
+        }
+        
+        .weapons-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            align-items: center;
+            overflow-y: auto;
+            height: calc(100% - 40px);
+            padding: 8px 3px;
+        }
+        
+        .weapon {
+            width: 45px;
+            height: 45px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            border: 1px solid transparent;
+        }
+        
+        .weapon:hover {
+            transform: scale(1.1);
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #ff00cc;
+        }
+        
+        .weapon-name {
+            position: absolute;
+            bottom: -22px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-size: 10px;
+            white-space: nowrap;
+            display: none;
+            z-index: 20;
+        }
+        
+        .weapon:hover .weapon-name {
+            display: block;
+        }
+        
+        .vip-weapon {
+            position: relative;
+            border: 2px solid gold;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
+        }
+        
+        .vip-weapon::after {
+            content: "VIP";
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: gold;
+            color: #000;
+            font-size: 6px;
+            padding: 1px 3px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        
+        /* 反派区域样式 */
+        .villains-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 25px;
+            align-items: center;
+            padding: 15px;
+            position: relative;
+            overflow-y: auto;
+        }
+        
+        .custom-villain-header {
+            font-size: 1.2rem;
+            color: #00ffcc;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 280px;
+        }
+        
+        .create-villain-btn {
+            background: linear-gradient(45deg, #00cc88, #00aa66);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .villain-card {
+            background: linear-gradient(145deg, #280a4a, #1c0635);
+            border-radius: 15px;
+            width: 100%;
+            max-width: 280px;
+            height: 240px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-around;
+            padding: 15px;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.5);
+            border: 2px solid #7b00ff;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .villain-card.vip-boss {
+            border-color: gold;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+        
+        .villain-card.vip-created {
+            border-color: #00ffcc;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.5);
+        }
+        
+        .villain-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(123, 0, 255, 0.7);
+        }
+        
+        .delete-villain-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ff0055;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 14px;
+            opacity: 0.7;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+        
+        .delete-villain-btn:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+        
+        .villain-img {
+            font-size: 70px;
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.3));
+            transition: all 0.5s ease;
+        }
+        
+        .villain-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 10px 0;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+            color: #ff00cc;
+        }
+        
+        .status {
+            font-size: 16px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 6px 15px;
+            border-radius: 50px;
+            border: 1px solid #00ff99;
+        }
+        
+        .health-bar-container {
+            width: 90%;
+            height: 18px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 9px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        
+        .health-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #ff0000, #ff9900);
+            transition: width 0.5s ease;
+        }
+        
+        /* 游戏界面样式 */
+        .game-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, #25003d, #0d001d);
+            display: none;
+            flex-direction: column;
+            padding: 15px;
+            overflow: hidden;
+        }
+        
+        .top-bar {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 12px 15px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            gap: 10px;
+        }
+        
+        .target-info {
+            font-size: 22px;
+            font-weight: bold;
+            color: #ff00cc;
+            text-align: center;
+        }
+        
+        .game-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 10px;
+        }
+        
+        .current-villain {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+        
+        .current-villain-img {
+            font-size: 120px;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.4));
+        }
+        
+        .attack-btn {
+            background: linear-gradient(45deg, #ff0055, #ff3300);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(255, 0, 85, 0.5);
+            transition: all 0.3s ease;
+            position: absolute;
+            bottom: 30px;
+        }
+        
+        .attack-btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 5px 15px rgba(255, 0, 85, 0.7);
+        }
+        
+        .attack-btn:active {
+            transform: scale(0.98);
+        }
+        
+        /* VIP武器特效 */
+        .weapon-trail {
+            position: absolute;
+            z-index: 5;
+            pointer-events: none;
+            font-size: 30px;
+            animation: moveTrail 0.6s ease-out forwards;
+            opacity: 0.8;
+        }
+        
+        @keyframes moveTrail {
+            0% {
+                transform: translate(0, 0) scale(0.8);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(1.5);
+                opacity: 0;
+            }
+        }
+        
+        /* VIP盾牌保护特效 */
+        .shield-effect {
+            position: absolute;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: radial-gradient(circle, transparent 30%, rgba(0, 255, 255, 0.5) 100%);
+            pointer-events: none;
+            animation: shieldEffect 0.8s ease-out forwards;
+            transform: scale(0);
+            z-index: 5;
+        }
+        
+        @keyframes shieldEffect {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+            70% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: scale(1.5);
+                opacity: 0;
+            }
+        }
+        
+        /* 动画效果 */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        
+        @keyframes hit {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes weaponEffect {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1.5);
+                opacity: 0;
+            }
+        }
+        
+        .shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        
+        .hit {
+            animation: hit 0.3s ease;
+        }
+        
+        .weapon-effect {
+            position: absolute;
+            animation: weaponEffect 0.6s ease-out forwards;
+            font-size: 40px;
+            pointer-events: none;
+            z-index: 5;
+        }
+        
+        /* 结束屏幕 */
+        .end-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+            z-index: 100;
+        }
+        
+        .victory-text {
+            font-size: 40px;
+            color: #00ff99;
+            text-shadow: 0 0 15px #00ff99;
+            margin-bottom: 30px;
+            animation: pulse 2s infinite;
+            padding: 0 15px;
+            text-align: center;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+        
+        .restart-btn {
+            background: linear-gradient(45deg, #00cc88, #00aa66);
+            color: white;
+            border: none;
+            padding: 15px 45px;
+            font-size: 22px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 6px 20px rgba(0, 204, 136, 0.5);
+            transition: all 0.3s ease;
+        }
+        
+        .restart-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 204, 136, 0.7);
+        }
+        
+        /* 模态框样式 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #280a4a, #1c0635);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 90%;
+            width: 500px;
+            border: 3px solid #7b00ff;
+            box-shadow: 0 0 30px rgba(123, 0, 255, 0.7);
+            position: relative;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #ff0055;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .modal-title {
+            text-align: center;
+            font-size: 26px;
+            margin-bottom: 20px;
+            color: #00ffcc;
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+        }
+        
+        .modal-subtitle {
+            text-align: center;
+            color: #ff8c00;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ff00cc;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 12px;
+            border: 2px solid #7b00ff;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            font-size: 16px;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #ff00cc;
+            box-shadow: 0 0 10px rgba(255, 0, 204, 0.5);
+        }
+        
+        .submit-btn {
+            background: linear-gradient(45deg, #00cc88, #00aa66);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            display: block;
+            width: 100%;
+            font-weight: bold;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .submit-btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.7);
+        }
+        
+        .payment-info {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .payment-code {
+            font-size: 28px;
+            background: white;
+            color: black;
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .call-info {
+            background: linear-gradient(45deg, #00aaff, #0077ff);
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+        
+        .payment-qr {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .payment-qr img {
+            max-width: 100%;
+            border-radius: 12px;
+            border: 3px solid #7b00ff;
+        }
+        
+        .current-month {
+            background: linear-gradient(45deg, #ff8c00, #ffd700);
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 50px;
+            font-weight: bold;
+            margin: 10px 0;
+            color: #000;
+        }
+        
+        .vip-code-info {
+            margin-top: 20px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #ffd700;
+            font-size: 14px;
+        }
+        
+        /* 小屏幕优化 */
+        @media (max-width: 480px) {
+            .header {
+                padding: 10px 0;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .vip-btn {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+            
+            .villain-card {
+                height: 200px;
+                max-width: 220px;
+            }
+            
+            .villain-img {
+                font-size: 60px;
+            }
+            
+            .villain-name {
+                font-size: 20px;
+            }
+            
+            .status {
+                font-size: 14px;
+            }
+            
+            .current-villain-img {
+                font-size: 100px;
+            }
+            
+            .attack-btn {
+                padding: 10px 20px;
+                font-size: 16px;
+                bottom: 20px;
+            }
+            
+            .victory-text {
+                font-size: 30px;
+            }
+            
+            .restart-btn {
+                padding: 12px 35px;
+                font-size: 18px;
+            }
+            
+            .modal-content {
+                padding: 20px;
+            }
+            
+            .modal-title {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 标题区域 -->
+        <div class="header">
+            <h1>🔪 坏人毁灭游戏 🔪</h1>
+            <div class="vip-badge" id="vipBadge">VIP会员</div>
+        </div>
+        
+        <!-- VIP功能区 -->
+        <div class="vip-section">
+            <button class="vip-btn" onclick="showVipModal()">💎 获取VIP</button>
+            <button class="vip-btn" onclick="showCreateCharacterModal()">➕ 创建角色</button>
+            <button class="vip-btn exit-vip-btn" id="exitVipBtn" onclick="exitVIP()" style="display: none;">🚫 退出VIP</button>
+        </div>
+        
+        <!-- VIP状态信息 -->
+        <div class="vip-info" id="vipInfo">
+            VIP有效期至: <span id="vipExpiryDate"></span>
+        </div>
+        
+        <!-- 主游戏区域 -->
+        <div class="game-area">
+            <!-- 选择坏人界面 -->
+            <div id="selectionScreen" class="villains-container">
+                <div class="villain-card" data-enemy="purplePants" onclick="selectEnemy(this)">
+                    <div class="villain-img">👖</div>
+                    <div class="villain-name">紫色裤衩子</div>
+                    <div class="status">健康状态: 正常</div>
+                    <div class="health-bar-container">
+                        <div class="health-bar" style="width: 100%;"></div>
+                    </div>
+                </div>
+                
+                <div class="villain-card" data-enemy="arrogant" onclick="selectEnemy(this)">
+                    <div class="villain-img">😎</div>
+                    <div class="villain-name">嚣张</div>
+                    <div class="status">健康状态: 正常</div>
+                    <div class="health-bar-container">
+                        <div class="health-bar" style="width: 100%;"></div>
+                    </div>
+                </div>
+                
+                <!-- VIP终极BOSS角色 -->
+                <div class="villain-card vip-boss" data-enemy="vipBoss" onclick="selectEnemy(this)" id="vipBossCard" style="display: none;">
+                    <div class="villain-img">👹</div>
+                    <div class="villain-name">终极BOSS</div>
+                    <div class="status">健康状态: 正常</div>
+                    <div class="health-bar-container">
+                        <div class="health-bar" style="width: 100%;"></div>
+                    </div>
+                </div>
+                
+                <!-- 自定义角色区域 -->
+                <div class="custom-villain-header">
+                    <span>自定义角色</span>
+                    <button class="create-villain-btn" onclick="showCreateCharacterModal()">新建</button>
+                </div>
+                
+                <!-- 自定义角色将在这里动态显示 -->
+                <div id="customVillainsContainer"></div>
+            </div>
+            
+            <!-- 武器库 -->
+            <div class="weapon-warehouse closed">
+                <div class="weapon-toggle" onclick="toggleWeapons()">🔪</div>
+                <div class="weapons-container">
+                    <!-- 武器动态生成 -->
+                </div>
+            </div>
+            
+            <!-- 游戏界面 -->
+            <div id="gameScreen" class="game-screen">
+                <div class="top-bar">
+                    <div class="target-info">当前目标: <span id="currentEnemyName"></span></div>
+                    <div class="status">状态: <span id="enemyStatus">正常</span></div>
+                    <div class="health-bar-container" style="width: 90%; max-width: 250px;">
+                        <div id="enemyHealthBar" class="health-bar" style="width: 100%;"></div>
+                    </div>
+                </div>
+                
+                <div class="game-content">
+                    <div class="current-villain">
+                        <div id="currentVillainImg" class="current-villain-img">😎</div>
+                        <button class="attack-btn" id="attackBtn">⚔️ 发动攻击 ⚔️</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 结束界面 -->
+            <div id="endScreen" class="end-screen">
+                <div class="victory-text" id="victoryText">你击败了坏人！</div>
+                <button class="restart-btn" onclick="restartGame()">重新开始游戏 🔄</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 支付模态框 -->
+    <div class="modal" id="paymentModal">
+        <div class="modal-content">
+            <div class="close-modal" onclick="closeModal()">×</div>
+            <div class="modal-title">🔥 VIP会员专享 🔥</div>
+            <div class="modal-subtitle">3元/月，解锁全部特权！</div>
+            
+            <div class="vip-features">
+                <ul>
+                    <li>🪄 解锁70种强力武器，普通玩家只有20种</li>
+                    <li>🎇 所有武器拥有炫酷发射特效</li>
+                    <li>🛡️ VIP专属角色护盾效果</li>
+                    <li>🎯 解锁终极BOSS角色</li>
+                    <li>🎁 每月免费角色定制券</li>
+                </ul>
+            </div>
+            
+            <div class="payment-info">
+                <div class="current-month-container">
+                    <p>当前月份：<span class="current-month" id="currentMonthDisplay"></span></p>
+                </div>
+                
+                <div class="payment-qr">
+                    <!-- 支付二维码 - 使用微信支付logo代替实际二维码 -->
+                    <div style="background: #fff; border-radius: 12px; width: 200px; height: 200px; display: flex; justify-content: center; align-items: center; margin: 0 auto;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 80px;">💰</div>
+                            <div style="margin-top: 10px; color: #000; font-size: 16px; font-weight: bold;">微信支付</div>
+                            <div style="color: #000; font-size: 14px;">扫码支付3元</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="call-info" onclick="callConfirm()">
+                    <span>📞 支付后拨打 ____________ 激活VIP</span>
+                </div>
+                
+                <div class="vip-code-info">
+                    <p>💡 VIP激活码会根据月份变化，客服会根据您的支付月份提供对应的激活码。</p>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="vipCode">输入VIP激活码:</label>
+                <input type="text" id="vipCode" placeholder="输入客服提供的激活码">
+            </div>
+            
+            <button class="submit-btn" onclick="activateVIP()">立即激活VIP</button>
+        </div>
+    </div>
+    
+    <!-- 创建角色模态框 -->
+    <div class="modal" id="createCharacterModal">
+        <div class="modal-content">
+            <div class="close-modal" onclick="closeModal()">×</div>
+            <div class="modal-title">创建你的角色</div>
+            <div class="modal-subtitle">设计专属于你的坏人角色</div>
+            
+            <div class="form-group">
+                <label for="characterName">角色名称:</label>
+                <input type="text" id="characterName" placeholder="输入角色名称">
+            </div>
+            
+            <div class="form-group">
+                <label for="characterEmoji">角色表情:</label>
+                <input type="text" id="characterEmoji" placeholder="输入角色emoji">
+                <small style="display: block; margin-top: 5px; opacity: 0.8;">
+                    例如：👿, 😈, 👹, 💀, 👻, 🦹‍♂️, 🧟‍♂️等
+                </small>
+            </div>
+            
+            <div class="form-group">
+                <label for="characterHealth">生命值:</label>
+                <input type="number" id="characterHealth" value="100" min="50" max="200">
+            </div>
+            
+            <div class="form-group">
+                <label for="characterColor">角色主题色:</label>
+                <input type="color" id="characterColor" value="#ff0055">
+            </div>
+            
+            <button class="submit-btn" onclick="createCharacter()">创建角色</button>
+        </div>
+    </div>
+    
+    <!-- 删除角色确认模态框 -->
+    <div class="modal" id="deleteCharacterModal">
+        <div class="modal-content">
+            <div class="close-modal" onclick="closeModal()">×</div>
+            <div class="modal-title">删除角色</div>
+            <div class="modal-subtitle">确定要删除这个角色吗？</div>
+            
+            <div class="villain-preview" id="villainPreview" style="text-align: center; margin: 20px 0;">
+                <!-- 角色预览将在这里动态显示 -->
+            </div>
+            
+            <div style="display: flex; gap: 15px; margin-top: 20px;">
+                <button class="submit-btn" style="background: linear-gradient(45deg, #ff5555, #ff0000);" onclick="confirmDeleteCharacter()">确认删除</button>
+                <button class="submit-btn" style="background: linear-gradient(45deg, #cccccc, #999999);" onclick="closeModal()">取消</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 游戏状态
+        const gameState = {
+            currentEnemy: null,
+            selectedWeapon: null,
+            enemyHealth: 100,
+            weaponDamage: 10,
+            enemyStatus: '正常',
+            gameActive: false,
+            isVIP: false,
+            customVillains: [],
+            currentMonth: new Date().getMonth(), // 0-11, 代表1-12月
+            vipActivationMonth: null, // VIP激活的月份
+            vipActivationYear: null,  // VIP激活的年份
+            monthlyVIPCodes: {},
+            characterToDelete: null // 待删除的角色
+        };
+        
+        // 初始化月VIP码
+        function initMonthlyVIPCodes() {
+            // 2025年各月的VIP码
+            const monthlyCodes = {
+                // 1月
+                "January2025": "VIP-2025-JAN-SECRET",
+                // 2月
+                "February2025": "VIP-2025-FEB-SECRET",
+                // 3月
+                "March2025": "VIP-2025-MAR-SECRET",
+                // 4月
+                "April2025": "VIP-2025-APR-SECRET",
+                // 5月
+                "May2025": "VIP-2025-MAY-SECRET",
+                // 6月
+                "June2025": "VIP-2025-JUN-SECRET",
+                // 7月
+                "July2025": "VIP-2025-JUL-SECRET",
+                // 8月
+                "August2025": "VIP-2025-AUG-SECRET",
+                // 9月
+                "September2025": "VIP-2025-SEP-SECRET",
+                // 10月
+                "October2025": "VIP-2025-OCT-SECRET",
+                // 11月
+                "November2025": "VIP-2025-NOV-SECRET",
+                // 12月
+                "December2025": "VIP-2025-DEC-SECRET"
+            };
+            
+            gameState.monthlyVIPCodes = monthlyCodes;
+        }
+        
+        // 获取当前月的VIP码
+        function getCurrentVIPCode() {
+            const months = [
+                "January2025", "February2025", "March2025", "April2025", 
+                "May2025", "June2025", "July2025", "August2025", 
+                "September2025", "October2025", "November2025", "December2025"
+            ];
+            
+            const key = months[gameState.currentMonth];
+            return gameState.monthlyVIPCodes[key];
+        }
+        
+        // 获取中文月份名称
+        function getChineseMonthName(monthIndex) {
+            const monthNames = [
+                "1月", "2月", "3月", "4月", "5月", "6月",
+                "7月", "8月", "9月", "10月", "11月", "12月"
+            ];
+            return monthNames[monthIndex];
+        }
+        
+        // 显示当前月份
+        function showCurrentMonth() {
+            const monthName = getChineseMonthName(gameState.currentMonth);
+            document.getElementById('currentMonthDisplay').textContent = monthName;
+        }
+        
+        // 检查VIP是否过期
+        function checkVIPExpired() {
+            if (!gameState.isVIP) return false;
+            
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            const currentMonth = now.getMonth(); // 0-11
+            
+            // 如果当前年份大于激活年份，肯定过期
+            if (currentYear > gameState.vipActivationYear) {
+                return true;
+            }
+            
+            // 同一年份，当前月份大于激活月份（VIP只持续一个月）
+            if (currentYear === gameState.vipActivationYear && currentMonth > gameState.vipActivationMonth) {
+                return true;
+            }
+            
+            return false;
+        }
+        
+        // 更新VIP状态显示
+        function updateVIPStatusDisplay() {
+            const vipBadge = document.getElementById('vipBadge');
+            const vipInfo = document.getElementById('vipInfo');
+            const exitVipBtn = document.getElementById('exitVipBtn');
+            const vipBossCard = document.getElementById('vipBossCard');
+            
+            if (gameState.isVIP) {
+                vipBadge.style.display = 'block';
+                vipInfo.style.display = 'block';
+                exitVipBtn.style.display = 'block';
+                vipBossCard.style.display = 'flex';
+                
+                // 计算并显示VIP到期日期
+                const expiryMonth = (gameState.vipActivationMonth + 1) % 12;
+                const expiryYear = gameState.vipActivationYear + Math.floor((gameState.vipActivationMonth + 1) / 12);
+                const expiryDate = `${expiryYear}年${getChineseMonthName(expiryMonth)}`;
+                document.getElementById('vipExpiryDate').textContent = expiryDate;
+            } else {
+                vipBadge.style.display = 'none';
+                vipInfo.style.display = 'none';
+                exitVipBtn.style.display = 'none';
+                vipBossCard.style.display = 'none';
+            }
+        }
+        
+        // 敌人配置
+        const enemies = {
+            purplePants: {
+                name: "紫色裤衩子",
+                image: "👖",
+                health: 100,
+                status: "正常"
+            },
+            arrogant: {
+                name: "嚣张",
+                image: "😎",
+                health: 100,
+                status: "正常"
+            },
+            vipBoss: {
+                name: "终极BOSS",
+                image: "👹",
+                health: 1000,
+                status: "正常"
+            }
+        };
+        
+        // 武器配置
+        const weapons = [
+            { name: "木棍", emoji: "🪵", damage: 8, desc: "基础攻击武器", vip: false },
+            { name: "铁锤", emoji: "🔨", damage: 12, desc: "强力钝器攻击", vip: false },
+            { name: "宝剑", emoji: "⚔️", damage: 15, desc: "锋利武器", vip: false },
+            { name: "手枪", emoji: "🔫", damage: 20, desc: "中程武器", vip: false },
+            { name: "狙击枪", emoji: "🔭", damage: 35, desc: "远程致命", vip: true },
+            { name: "激光剑", emoji: "💫", damage: 28, desc: "星际武器", vip: true },
+            { name: "手榴弹", emoji: "🧨", damage: 30, desc: "范围爆炸伤害", vip: true },
+            { name: "毒药", emoji: "☠️", damage: 10, desc: "持续伤害", vip: false },
+            { name: "电击枪", emoji: "⚡", damage: 22, desc: "电击麻痹", vip: true },
+            { name: "火焰喷射器", emoji: "🔥", damage: 25, desc: "燃烧伤害", vip: true },
+            { name: "冰冻射线", emoji: "❄️", damage: 18, desc: "冻结效果", vip: true },
+            { name: "飞镖", emoji: "🎯", damage: 9, desc: "快速连击", vip: false },
+            { name: "链锯", emoji: "🪚", damage: 32, desc: "持续撕裂伤害", vip: true },
+            { name: "魔法杖", emoji: "🪄", damage: 24, desc: "神秘力量", vip: true },
+            { name: "火箭筒", emoji: "🚀", damage: 40, desc: "范围杀伤", vip: true },
+            { name: "板砖", emoji: "🧱", damage: 6, desc: "容易获得", vip: false },
+            { name: "武士刀", emoji: "🗡️", damage: 19, desc: "锋利致命", vip: false },
+            { name: "十字弓", emoji: "🏹", damage: 22, desc: "无声远程", vip: true },
+            { name: "能量拳套", emoji: "🥊", damage: 16, desc: "近战拳击", vip: true },
+            { name: "心灵冲击", emoji: "🌀", damage: 26, desc: "精神攻击", vip: true }
+        ];
+        
+        // VIP武器（只有在VIP激活时可用）
+        const vipWeapons = [
+            { name: "等离子炮", emoji: "💥", damage: 45, desc: "超高能量武器", vip: true },
+            { name: "黑洞生成器", emoji: "⬛", damage: 55, desc: "撕裂空间", vip: true },
+            { name: "时间停止器", emoji: "⏱️", damage: 35, desc: "暂停时间攻击", vip: true },
+            { name: "死亡射线", emoji: "☢️", damage: 60, desc: "致命射线武器", vip: true },
+            { name: "天界圣剑", emoji: "🗡️✨", damage: 42, desc: "神圣力量", vip: true },
+            { name: "龙息火枪", emoji: "🐲🔥", damage: 38, desc: "龙炎喷射", vip: true },
+            { name: "特斯拉加农炮", emoji: "⚡⚡", damage: 50, desc: "超级电击武器", vip: true },
+            { name: "冰冻星尘", emoji: "❄️🌌", damage: 32, desc: "绝对零度攻击", vip: true },
+            { name: "剧毒沼泽", emoji: "☣️🌫️", damage: 28, desc: "剧毒雾攻击", vip: true },
+            { name: "幻影飞镖", emoji: "🎯👻", damage: 40, desc: "无形攻击", vip: true },
+            { name: "虚空之刃", emoji: "🔪🕳️", damage: 48, desc: "撕裂时空", vip: true },
+            { name: "星辰陨落", emoji: "🌠💥", damage: 65, desc: "召唤陨石", vip: true },
+            { name: "雷神之锤", emoji: "🔨⚡", damage: 58, desc: "雷霆一击", vip: true },
+            { name: "地狱熔岩", emoji: "🌋🔥", damage: 52, desc: "熔岩喷发", vip: true },
+            { name: "极光束", emoji: "🌈💫", damage: 45, desc: "极光冲击", vip: true },
+            { name: "量子爆破", emoji: "⚛️💥", damage: 70, desc: "量子爆炸", vip: true },
+            { name: "凤凰之羽", emoji: "🔥🐦", damage: 44, desc: "凤凰火焰", vip: true },
+            { name: "暗影突刺", emoji: "🌑🗡️", damage: 37, desc: "暗影攻击", vip: true },
+            { name: "圣光审判", emoji: "✨⚖️", damage: 60, desc: "神圣审判", vip: true },
+            { name: "机械风暴", emoji: "🤖🌪️", damage: 55, desc: "机械暴风", vip: true },
+            { name: "元素交响", emoji: "🌪️💧🔥🌱", damage: 75, desc: "元素融合", vip: true }
+        ];
+        
+        // 初始化武器库
+        function initWeapons() {
+            const container = document.querySelector('.weapons-container');
+            container.innerHTML = '';
+            
+            // 合并普通武器和VIP武器（如果用户是VIP）
+            const allWeapons = gameState.isVIP ? [...weapons, ...vipWeapons] : weapons;
+            
+            allWeapons.forEach(weapon => {
+                // 如果武器是VIP专属但用户不是VIP，则不显示
+                if (weapon.vip && !gameState.isVIP) return;
+                
+                const weaponElement = document.createElement('div');
+                weaponElement.className = `weapon ${weapon.vip ? 'vip-weapon' : ''}`;
+                weaponElement.innerHTML = `
+                    ${weapon.emoji}
+                    <div class="weapon-name">${weapon.name}</div>
+                `;
+                weaponElement.addEventListener('click', () => selectWeapon(weapon));
+                container.appendChild(weaponElement);
+            });
+        }
+        
+        // 切换武器库显示
+        function toggleWeapons() {
+            const warehouse = document.querySelector('.weapon-warehouse');
+            warehouse.classList.toggle('closed');
+        }
+        
+        // 选择敌人
+        function selectEnemy(element) {
+            const enemyType = element.getAttribute('data-enemy');
+            gameState.currentEnemy = enemyType;
+            
+            // 切换到游戏界面
+            document.getElementById('selectionScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'flex';
+            
+            // 设置敌人信息
+            let enemy;
+            if (enemyType.startsWith('villain-')) {
+                // 自定义角色
+                enemy = gameState.customVillains.find(v => v.id === enemyType);
+                if (!enemy) {
+                    alert('角色不存在');
+                    return;
+                }
+                document.getElementById('currentEnemyName').textContent = enemy.name;
+                document.getElementById('currentVillainImg').textContent = enemy.image;
+                gameState.enemyHealth = enemy.health;
+            } else {
+                // 预设角色
+                enemy = enemies[gameState.currentEnemy];
+                if (!enemy) {
+                    alert('角色不存在');
+                    return;
+                }
+                document.getElementById('currentEnemyName').textContent = enemy.name;
+                document.getElementById('currentVillainImg').textContent = enemy.image;
+                gameState.enemyHealth = enemy.health;
+            }
+            
+            // 初始状态
+            gameState.enemyStatus = "正常";
+            gameState.gameActive = true;
+            
+            // 默认选择第一个武器
+            const firstWeapon = gameState.isVIP ? weapons[0] : weapons.find(w => !w.vip);
+            selectWeapon(firstWeapon);
+            updateStatus();
+        }
+        
+        // 选择武器
+        function selectWeapon(weapon) {
+            gameState.selectedWeapon = weapon;
+            gameState.weaponDamage = weapon.damage;
+            document.getElementById('attackBtn').textContent = `使用 ${weapon.name} 攻击! (伤害:${weapon.damage})`;
+        }
+        
+        // 攻击敌人
+        function attackEnemy() {
+            if (!gameState.gameActive) return;
+            
+            const enemyImg = document.getElementById('currentVillainImg');
+            const attackBtn = document.getElementById('attackBtn');
+            const healthBar = document.getElementById('enemyHealthBar');
+            
+            // 添加攻击动画
+            enemyImg.classList.add('hit');
+            attackBtn.classList.add('hit');
+            
+            // 伤害计算
+            const critChance = Math.random() * 100;
+            const isCrit = critChance > 85;
+            const damage = isCrit ? Math.floor(gameState.weaponDamage * 1.8) : gameState.weaponDamage;
+            
+            gameState.enemyHealth -= damage;
+            if (gameState.enemyHealth < 0) gameState.enemyHealth = 0;
+            
+            // 更新状态
+            healthBar.style.width = `${gameState.enemyHealth}%`;
+            updateStatus();
+            
+            // VIP武器的特效
+            if (gameState.isVIP && gameState.selectedWeapon.vip) {
+                showWeaponEffect();
+            }
+            
+            // 检测敌人是否死亡
+            if (gameState.enemyHealth <= 0) {
+                setTimeout(() => endGame(true), 500);
+                return;
+            }
+            
+            // 状态动画
+            setTimeout(() => {
+                enemyImg.classList.remove('hit');
+                attackBtn.classList.remove('hit');
+                
+                // 根据血量添加摇晃动画
+                if (gameState.enemyHealth <= 50 && gameState.enemyHealth > 20) {
+                    enemyImg.classList.add('shake');
+                } else if (gameState.enemyHealth <= 20) {
+                    enemyImg.classList.add('shake');
+                }
+            }, 300);
+        }
+        
+        // 显示VIP武器特效
+        function showWeaponEffect() {
+            const effect = document.createElement('div');
+            effect.className = 'weapon-effect';
+            effect.style.left = `${Math.random() * 70 + 15}%`;
+            effect.style.top = `${Math.random() * 40 + 20}%`;
+            effect.textContent = gameState.selectedWeapon.emoji;
+            
+            document.querySelector('.game-content').appendChild(effect);
+            
+            setTimeout(() => {
+                effect.remove();
+            }, 600);
+        }
+        
+        // 更新敌人状态
+        function updateStatus() {
+            const health = gameState.enemyHealth;
+            const statusEl = document.getElementById('enemyStatus');
+            const healthBar = document.getElementById('enemyHealthBar');
+            
+            if (health > 70) {
+                gameState.enemyStatus = "正常";
+                healthBar.style.background = "linear-gradient(90deg, #00ff00, #00cc66)";
+            } else if (health > 40) {
+                gameState.enemyStatus = "轻伤";
+                healthBar.style.background = "linear-gradient(90deg, #ffff00, #ffcc00)";
+            } else if (health > 10) {
+                gameState.enemyStatus = "重伤";
+                healthBar.style.background = "linear-gradient(90deg, #ff6600, #ff3300)";
+            } else if (health > 0) {
+                gameState.enemyStatus = "濒死";
+                healthBar.style.background = "linear-gradient(90deg, #ff0000, #990000)";
+            }
+            
+            statusEl.textContent = gameState.enemyStatus;
+            
+            // 根据状态改变敌人形象
+            let enemyChar;
+            if (gameState.currentEnemy.startsWith('villain-')) {
+                // 自定义角色
+                const enemy = gameState.customVillains.find(v => v.id === gameState.currentEnemy);
+                if (enemy) {
+                    enemyChar = enemy.image;
+                } else {
+                    enemyChar = "🤔";
+                }
+            } else {
+                // 预设角色
+                const enemy = enemies[gameState.currentEnemy];
+                enemyChar = enemy ? enemy.image : "🤔";
+            }
+            
+            if (gameState.enemyStatus === "轻伤") enemyChar += "😣";
+            if (gameState.enemyStatus === "重伤") enemyChar += "🤕";
+            if (gameState.enemyStatus === "濒死") enemyChar += "💀";
+            
+            document.getElementById('currentVillainImg').textContent = enemyChar;
+        }
+        
+        // 结束游戏
+        function endGame(victory) {
+            gameState.gameActive = false;
+            const endScreen = document.getElementById('endScreen');
+            const victoryText = document.getElementById('victoryText');
+            
+            endScreen.style.display = 'flex';
+            
+            let enemyName = "坏人";
+            if (gameState.currentEnemy.startsWith('villain-')) {
+                // 自定义角色
+                const enemy = gameState.customVillains.find(v => v.id === gameState.currentEnemy);
+                if (enemy) {
+                    enemyName = enemy.name;
+                }
+            } else {
+                // 预设角色
+                const enemy = enemies[gameState.currentEnemy];
+                if (enemy) {
+                    enemyName = enemy.name;
+                }
+            }
+            
+            victoryText.textContent = victory ? 
+                `你消灭了${enemyName}! 🎉` : 
+                "游戏结束";
+                
+            // 显示敌人死亡效果
+            document.getElementById('currentVillainImg').textContent = "💥⚰️";
+        }
+        
+        // 重新开始游戏
+        function restartGame() {
+            document.getElementById('endScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('selectionScreen').style.display = 'flex';
+            document.querySelector('.weapon-warehouse').classList.add('closed');
+            
+            // 重置敌人状态
+            document.querySelectorAll('.villain-card').forEach(card => {
+                const healthBar = card.querySelector('.health-bar');
+                healthBar.style.width = "100%";
+                card.querySelector('.status').textContent = "健康状态: 正常";
+            });
+        }
+        
+        // 显示VIP购买模态框
+        function showVipModal() {
+            document.getElementById('paymentModal').style.display = 'flex';
+            showCurrentMonth(); // 显示当前月份
+        }
+        
+        // 显示创建角色模态框
+        function showCreateCharacterModal() {
+            document.getElementById('createCharacterModal').style.display = 'flex';
+        }
+        
+        // 关闭所有模态框
+        function closeModal() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.style.display = 'none';
+            });
+        }
+        
+        // 激活VIP
+        function activateVIP() {
+            const codeInput = document.getElementById('vipCode');
+            const code = codeInput.value.trim();
+            
+            if (!code) {
+                alert('请输入VIP激活码');
+                codeInput.focus();
+                return;
+            }
+            
+            // 获取当前月份的正确VIP码
+            const currentCode = getCurrentVIPCode();
+            
+            if (code === currentCode) {
+                const now = new Date();
+                gameState.isVIP = true;
+                gameState.vipActivationMonth = now.getMonth();
+                gameState.vipActivationYear = now.getFullYear();
+                
+                closeModal();
+                initWeapons(); // 重新加载武器库
+                
+                // 显示终极BOSS角色
+                document.getElementById('vipBossCard').style.display = 'flex';
+                
+                // 更新VIP状态显示
+                updateVIPStatusDisplay();
+                
+                alert('🎉 VIP特权已激活！感谢您的支持！');
+                
+                // 保存VIP状态
+                saveGameState();
+            } else {
+                alert('⚠️ 激活码无效，请确认后重试');
+                codeInput.value = '';
+                codeInput.focus();
+            }
+        }
+        
+        // 退出VIP
+        function exitVIP() {
+            if (confirm('确定要退出VIP吗？退出后将失去所有VIP特权！')) {
+                gameState.isVIP = false;
+                gameState.vipActivationMonth = null;
+                gameState.vipActivationYear = null;
+                
+                // 更新VIP状态显示
+                updateVIPStatusDisplay();
+                
+                // 重新加载武器库（移除VIP武器）
+                initWeapons();
+                
+                // 保存状态
+                saveGameState();
+                
+                alert('您已成功退出VIP，所有特权已取消！');
+            }
+        }
+        
+        // 创建自定义角色
+        function createCharacter() {
+            const name = document.getElementById('characterName').value;
+            const emoji = document.getElementById('characterEmoji').value;
+            const health = parseInt(document.getElementById('characterHealth').value) || 100;
+            const color = document.getElementById('characterColor').value;
+            
+            if (!name || !emoji) {
+                alert('请填写角色名称和表情');
+                return;
+            }
+            
+            const newVillain = {
+                id: 'villain-' + Date.now(),
+                name: name,
+                image: emoji,
+                health: health,
+                color: color
+            };
+            
+            gameState.customVillains.push(newVillain);
+            closeModal();
+            renderCustomVillains();
+            saveGameState();
+            alert(`角色 ${name} 创建成功！`);
+        }
+        
+        // 渲染自定义角色
+        function renderCustomVillains() {
+            const container = document.getElementById('customVillainsContainer');
+            container.innerHTML = '';
+            
+            gameState.customVillains.forEach((villain, index) => {
+                const card = document.createElement('div');
+                card.className = 'villain-card vip-created';
+                card.setAttribute('data-enemy', villain.id);
+                card.onclick = () => selectEnemy(card);
+                card.style.borderColor = villain.color;
+                
+                card.innerHTML = `
+                    <div class="delete-villain-btn" onclick="deleteCharacter(${index}, event)">×</div>
+                    <div class="villain-img">${villain.image}</div>
+                    <div class="villain-name" style="color:${villain.color}">${villain.name}</div>
+                    <div class="status">健康状态: 正常</div>
+                    <div class="health-bar-container">
+                        <div class="health-bar" style="width:100%;background:${villain.color}"></div>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+        
+        // 删除角色
+        function deleteCharacter(index, event) {
+            // 阻止事件冒泡，避免触发角色选择
+            event.stopPropagation();
+            
+            const villain = gameState.customVillains[index];
+            gameState.characterToDelete = index;
+            
+            // 显示删除确认模态框
+            const preview = document.getElementById('villainPreview');
+            preview.innerHTML = `
+                <div style="font-size: 50px;">${villain.image}</div>
+                <div style="font-size: 24px; font-weight: bold; color: ${villain.color}; margin: 10px 0;">${villain.name}</div>
+                <div>生命值: ${villain.health}</div>
+            `;
+            
+            document.getElementById('deleteCharacterModal').style.display = 'flex';
+        }
+        
+        // 确认删除角色
+        function confirmDeleteCharacter() {
+            if (gameState.characterToDelete !== null) {
+                const villain = gameState.customVillains[gameState.characterToDelete];
+                gameState.customVillains.splice(gameState.characterToDelete, 1);
+                gameState.characterToDelete = null;
+                
+                closeModal();
+                renderCustomVillains();
+                saveGameState();
+                alert(`角色 ${villain.name} 已删除！`);
+            }
+        }
+        
+        // 模拟支付确认电话
+        function callConfirm() {
+            const monthName = getChineseMonthName(gameState.currentMonth);
+            alert("请拨打 _______________ 确认支付并获取激活码。客服将根据当前月份为您提供VIP激活码。");
+        }
+        
+        // 初始化游戏
+        window.onload = function() {
+            initMonthlyVIPCodes();
+            initWeapons();
+            
+            // 更新当前月份
+            const now = new Date();
+            gameState.currentMonth = now.getMonth();
+            
+            // 添加攻击按钮事件
+            document.getElementById('attackBtn').addEventListener('click', attackEnemy);
+            
+            // 确保在小屏幕上角色可以正常显示
+            const villainsContainer = document.querySelector('.villains-container');
+            const card1 = document.querySelector('.villain-card:nth-child(1)');
+            const card2 = document.querySelector('.villain-card:nth-child(2)');
+            
+            const adjustCards = function() {
+                if (villainsContainer.clientHeight < card1.offsetHeight + card2.offsetHeight + 50) {
+                    villainsContainer.style.gap = '15px';
+                    card1.style.height = '180px';
+                    card2.style.height = '180px';
+                } else {
+                    villainsContainer.style.gap = '25px';
+                    card1.style.height = '240px';
+                    card2.style.height = '240px';
+                }
+            };
+            
+            // 初始调整
+            adjustCards();
+            
+            // 窗口调整时重新调整
+            window.addEventListener('resize', adjustCards);
+            
+            // 检查是否已有VIP状态
+            const savedVIP = localStorage.getItem('isVIP');
+            const savedActivationMonth = localStorage.getItem('vipActivationMonth');
+            const savedActivationYear = localStorage.getItem('vipActivationYear');
+            const savedCustomVillains = localStorage.getItem('customVillains');
+            
+            if (savedVIP === 'true' && savedActivationMonth && savedActivationYear) {
+                gameState.isVIP = true;
+                gameState.vipActivationMonth = parseInt(savedActivationMonth);
+                gameState.vipActivationYear = parseInt(savedActivationYear);
+                
+                // 检查VIP是否过期
+                if (checkVIPExpired()) {
+                    gameState.isVIP = false;
+                    gameState.vipActivationMonth = null;
+                    gameState.vipActivationYear = null;
+                    alert('您的VIP已过期，如需继续使用请重新激活！');
+                } else {
+                    // 显示终极BOSS角色
+                    document.getElementById('vipBossCard').style.display = 'flex';
+                }
+                
+                // 更新VIP状态显示
+                updateVIPStatusDisplay();
+                
+                initWeapons();
+            }
+            
+            // 加载保存的自定义角色
+            if (savedCustomVillains) {
+                try {
+                    gameState.customVillains = JSON.parse(savedCustomVillains);
+                    renderCustomVillains();
+                } catch (e) {
+                    console.error("Error loading custom villains:", e);
+                }
+            }
+        };
+        
+        // 保存游戏状态到本地存储
+        function saveGameState() {
+            localStorage.setItem('isVIP', gameState.isVIP);
+            localStorage.setItem('vipActivationMonth', gameState.vipActivationMonth);
+            localStorage.setItem('vipActivationYear', gameState.vipActivationYear);
+            localStorage.setItem('customVillains', JSON.stringify(gameState.customVillains));
+        }
+        
+        // 在卸载窗口前保存状态
+        window.addEventListener('beforeunload', saveGameState);
+    </script>
+</body>
+</html>
